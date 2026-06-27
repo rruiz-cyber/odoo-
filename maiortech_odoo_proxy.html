@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maiortech · Odoo Live</title>
+<style>
+  :root {
+    --green: #20B57A;
+    --green-d: #178a5c;
+    --green-l: #e8f8f1;
+    --red: #e24b4a;
+    --red-l: #fdecea;
+    --amber: #eda100;
+    --amber-l: #faeeda;
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --text: #0f0f0e;
+    --muted: #6b6b68;
+    --radius: 10px;
+    --mono: 'SF Mono','Fira Code',monospace;
+    --font: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+
+  /* HEADER */
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+  .logo{width:34px;height:34px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .logo svg{width:18px;height:18px;fill:white}
+  .header-title{font-size:15px;font-weight:600}
+  .header-sub{font-size:12px;color:var(--muted)}
+  .conn-badge{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 12px}
+  .conn-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+  .conn-dot.ok{background:var(--green);animation:pulse 2s infinite}
+  .conn-dot.err{background:var(--red)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+  /* CONFIG */
+  .config-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .config-bar label{font-size:12px;color:var(--muted);white-space:nowrap}
+  .config-bar input{padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:220px;background:var(--bg)}
+  .config-bar input:focus{outline:none;border-color:var(--green)}
+  .btn{padding:8px 16px;background:var(--green);color:white;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s}
+  .btn:hover{background:var(--green-d)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--green);border:1px solid var(--green)}
+  .btn-ghost:hover{background:var(--green-l)}
+  .btn-sm{padding:5px 12px;font-size:12px}
+
+  /* LAYOUT */
+  .main{max-width:1100px;margin:0 auto;padding:20px 16px}
+
+  /* TABS */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:13px;cursor:pointer;color:var(--muted);transition:all .15s}
+  .tab:hover{border-color:var(--green);color:var(--green)}
+  .tab.active{background:var(--green);color:white;border-color:var(--green)}
+
+  /* DATE BAR */
+  .date-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .date-bar input[type=date]{padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface)}
+  .date-bar input[type=date]:focus{outline:none;border-color:var(--green)}
+
+  /* KPIs */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+  .kpi-value{font-size:21px;font-weight:600}
+  .kpi-value.pos{color:var(--green)}
+  .kpi-value.neg{color:var(--red)}
+  .kpi-value.warn{color:var(--amber)}
+  .kpi-value.neu{color:var(--text)}
+
+  /* TABLES */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+  .card-header{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+  .card-header h3{font-size:14px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);background:var(--bg)}
+  td{padding:9px 14px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafafa}
+  .amt{text-align:right;font-family:var(--mono);font-size:12px}
+  .pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+  .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
+  .b-g{background:var(--green-l);color:#085041}
+  .b-r{background:var(--red-l);color:#791f1f}
+  .b-w{background:var(--amber-l);color:#633806}
+  .b-grey{background:var(--bg);color:var(--muted)}
+
+  /* LOADER */
+  .loader{text-align:center;padding:50px;color:var(--muted)}
+  .spinner{display:inline-block;width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .empty{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+
+  /* PANEL */
+  .panel{display:none}.panel.active{display:block}
+
+  /* SEARCH */
+  .search-bar{display:flex;gap:8px;margin-bottom:12px}
+  .search-bar input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px}
+  .search-bar input:focus{outline:none;border-color:var(--green)}
+
+  /* ALERT */
+  .alert{border-radius:var(--radius);padding:12px 16px;font-size:13px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+  .alert-icon{font-size:16px;flex-shrink:0}
+  .alert-err{background:var(--red-l);border:1px solid #f09595;color:#791f1f}
+  .alert-warn{background:var(--amber-l);border:1px solid var(--amber);color:#633806}
+  .alert-ok{background:var(--green-l);border:1px solid #9fe1cb;color:#085041}
+
+  .section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:1.2rem 0 .5rem}
+
+  @media(max-width:600px){
+    .config-bar{flex-direction:column;align-items:stretch}
+    .config-bar input{width:100%}
+    .date-bar{flex-direction:column;align-items:stretch}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+  </div>
+  <div>
+    <div class="header-title">Maiortech Group SL · Odoo Live</div>
+    <div class="header-sub" id="header-sub">Sin conectar</div>
+  </div>
+  <div class="conn-badge">
+    <div class="conn-dot" id="conn-dot"></div>
+    <span id="conn-label">Desconectado</span>
+  </div>
+</header>
+
+<div class="config-bar">
+  <label>URL Odoo</label>
+  <input id="cfg-url" type="text" value="https://wispy-dawn-85a1.rruiz-5a8.workers.dev">
+  <label>API Key</label>
+  <input id="cfg-key" type="password" placeholder="Pega tu API key aquí">
+  <label>DB</label>
+  <input id="cfg-db" type="text" value="maiortech-group-sl" style="width:160px">
+  <button class="btn" onclick="conectar()">Conectar</button>
+  <button class="btn btn-ghost btn-sm" onclick="guardarConfig()">Guardar config</button>
+</div>
+
+<div class="main">
+  <div id="alert-area"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showPanel('pyg',this)">📊 PyG</div>
+    <div class="tab" onclick="showPanel('balance',this)">⚖️ Balance</div>
+    <div class="tab" onclick="showPanel('cobros',this)">💚 Cobros</div>
+    <div class="tab" onclick="showPanel('pagos',this)">🔴 Pagos</div>
+    <div class="tab" onclick="showPanel('etra',this)">⚠️ ETRA</div>
+    <div class="tab" onclick="showPanel('banco',this)">🏦 Banco</div>
+    <div class="tab" onclick="showPanel('facturas',this)">📋 Facturas</div>
+  </div>
+
+  <div class="date-bar">
+    <label style="font-size:12px;color:var(--muted)">Desde</label>
+    <input type="date" id="date-from" value="2026-01-01">
+    <label style="font-size:12px;color:var(--muted)">Hasta</label>
+    <input type="date" id="date-to" value="2026-06-27">
+    <button class="btn btn-ghost btn-sm" onclick="loadPanel()">🔄 Actualizar</button>
+    <button class="btn btn-ghost btn-sm" onclick="setRange('mes')">Este mes</button>
+    <button class="btn btn-ghost btn-sm" onclick="setRange('ytd')">YTD 2026</button>
+    <button class="btn btn-ghost btn-sm" onclick="setRange('abr')">Abril</button>
+  </div>
+
+  <!-- PyG -->
+  <div class="panel active" id="panel-pyg">
+    <div id="pyg-kpis" class="kpi-grid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Cuenta de resultados</h3><button class="btn btn-ghost btn-sm" onclick="loadPyG()">↻</button></div>
+      <div id="pyg-table"><div class="loader"><div class="spinner"></div><br>Conecta primero</div></div>
+    </div>
+  </div>
+
+  <!-- Balance -->
+  <div class="panel" id="panel-balance">
+    <div id="bal-kpis" class="kpi-grid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Balance de situación</h3><button class="btn btn-ghost btn-sm" onclick="loadBalance()">↻</button></div>
+      <div id="bal-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+  </div>
+
+  <!-- Cobros -->
+  <div class="panel" id="panel-cobros">
+    <div id="cob-kpis" class="kpi-grid"></div>
+    <div class="search-bar">
+      <input type="text" id="cob-search" placeholder="Buscar cliente..." oninput="filtrarCobros()">
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Saldos pendientes de cobro (clientes)</h3><button class="btn btn-ghost btn-sm" onclick="loadCobros()">↻</button></div>
+      <div id="cob-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+  </div>
+
+  <!-- Pagos -->
+  <div class="panel" id="panel-pagos">
+    <div id="pag-kpis" class="kpi-grid"></div>
+    <div class="search-bar">
+      <input type="text" id="pag-search" placeholder="Buscar proveedor..." oninput="filtrarPagos()">
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Saldos pendientes de pago (proveedores)</h3><button class="btn btn-ghost btn-sm" onclick="loadPagos()">↻</button></div>
+      <div id="pag-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+  </div>
+
+  <!-- ETRA -->
+  <div class="panel" id="panel-etra">
+    <div class="alert alert-warn"><div class="alert-icon">⚠️</div><div>Panel dedicado a Electronic Trafic SA — facturación completa, cobros y saldo real actualizado</div></div>
+    <div id="etra-kpis" class="kpi-grid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Facturas emitidas a ETRA</h3><button class="btn btn-ghost btn-sm" onclick="loadEtra()">↻</button></div>
+      <div id="etra-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Movimientos / cobros de ETRA</h3></div>
+      <div id="etra-mov"><div class="empty">Cargando junto con facturas...</div></div>
+    </div>
+  </div>
+
+  <!-- Banco -->
+  <div class="panel" id="panel-banco">
+    <div id="ban-kpis" class="kpi-grid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Posición bancaria en tiempo real</h3><button class="btn btn-ghost btn-sm" onclick="loadBanco()">↻</button></div>
+      <div id="ban-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+  </div>
+
+  <!-- Facturas -->
+  <div class="panel" id="panel-facturas">
+    <div class="search-bar">
+      <input type="text" id="fac-search" placeholder="Buscar por cliente / número / referencia..." oninput="filtrarFacturas()">
+      <select id="fac-state" onchange="loadFacturas()" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px">
+        <option value="posted">Publicadas</option>
+        <option value="draft">Borradores</option>
+        <option value="">Todas</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Facturas de clientes</h3><button class="btn btn-ghost btn-sm" onclick="loadFacturas()">↻</button></div>
+      <div id="fac-table"><div class="empty">Conecta y carga datos</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────
+let BASE = '', APIKEY = '', DB = '', UID = null;
+let cobrosData = [], pagosData = [], facturasData = [];
+let currentPanel = 'pyg';
+
+// Cargar config guardada
+window.onload = () => {
+  const s = localStorage.getItem('odoo_cfg');
+  if (s) {
+    const c = JSON.parse(s);
+    document.getElementById('cfg-url').value = c.url || '';
+    document.getElementById('cfg-key').value = c.key || '';
+    document.getElementById('cfg-db').value = c.db || '';
+  }
+};
+
+function guardarConfig() {
+  localStorage.setItem('odoo_cfg', JSON.stringify({
+    url: document.getElementById('cfg-url').value,
+    key: document.getElementById('cfg-key').value,
+    db: document.getElementById('cfg-db').value
+  }));
+  showAlert('ok', 'Configuración guardada en este navegador');
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────
+function fmt(n) {
+  if (n === null || n === undefined) return '—';
+  const v = parseFloat(n);
+  if (isNaN(v)) return '—';
+  const abs = Math.abs(v).toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return (v < 0 ? '-' : '') + abs + ' €';
+}
+function fmtCls(n) {
+  const v = parseFloat(n);
+  if (isNaN(v) || v === 0) return 'neu';
+  return v > 0 ? 'pos' : 'neg';
+}
+function setRange(r) {
+  const y = 2026;
+  if (r === 'ytd') { document.getElementById('date-from').value='2026-01-01'; document.getElementById('date-to').value='2026-06-27'; }
+  else if (r === 'mes') { document.getElementById('date-from').value='2026-06-01'; document.getElementById('date-to').value='2026-06-27'; }
+  else if (r === 'abr') { document.getElementById('date-from').value='2026-04-01'; document.getElementById('date-to').value='2026-04-30'; }
+  loadPanel();
+}
+function showAlert(type, msg) {
+  const a = document.getElementById('alert-area');
+  const cls = type === 'err' ? 'alert-err' : type === 'warn' ? 'alert-warn' : 'alert-ok';
+  const ico = type === 'err' ? '❌' : type === 'warn' ? '⚠️' : '✅';
+  a.innerHTML = `<div class="alert ${cls}"><div class="alert-icon">${ico}</div><div>${msg}</div></div>`;
+  if (type !== 'err') setTimeout(() => a.innerHTML = '', 4000);
+}
+function loading(id) { document.getElementById(id).innerHTML = '<div class="loader"><div class="spinner"></div><br>Cargando desde Odoo...</div>'; }
+
+// ── RPC ──────────────────────────────────────────────────────────────
+async function rpc(model, method, args, kwargs = {}) {
+  const res = await fetch(`${BASE}/web/dataset/call_kw`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Basic ${btoa('__api__:' + APIKEY)}`
+    },
+    body: JSON.stringify({ jsonrpc:'2.0', method:'call', id:1,
+      params: { model, method, args, kwargs } })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.error) throw new Error(json.error.data?.message || JSON.stringify(json.error));
+  return json.result;
+}
+
+// ── Conectar ──────────────────────────────────────────────────────────
+async function conectar() {
+  BASE = document.getElementById('cfg-url').value.replace(/\/$/, '');
+  APIKEY = document.getElementById('cfg-key').value.trim();
+  DB = document.getElementById('cfg-db').value.trim();
+  document.getElementById('conn-dot').className = 'conn-dot';
+  document.getElementById('conn-label').textContent = 'Conectando...';
+  try {
+    // Con API key usamos autenticación Basic: usuario = __api__, contraseña = api_key
+    const res = await fetch(`${BASE}/web/session/authenticate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc:'2.0', method:'call', id:1,
+        params: { db: DB, login: '__api__', password: APIKEY } })
+    });
+    const data = await res.json();
+    if (data.result?.uid) {
+      UID = data.result.uid;
+      document.getElementById('conn-dot').className = 'conn-dot ok';
+      document.getElementById('conn-label').textContent = `Conectado · ${data.result.name}`;
+      document.getElementById('header-sub').textContent = `${DB} · uid:${UID}`;
+      showAlert('ok', `✅ Conectado como ${data.result.name}`);
+      loadPanel();
+    } else {
+      // Intento alternativo con credenciales directas via header
+      await testApiKey();
+    }
+  } catch(e) {
+    await testApiKey();
+  }
+}
+
+async function testApiKey() {
+  try {
+    // Intento con RPC directo usando api key en header
+    const res = await fetch(`${BASE}/web/dataset/call_kw`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${btoa('__api__:' + APIKEY)}`
+      },
+      body: JSON.stringify({ jsonrpc:'2.0', method:'call', id:1,
+        params: { model:'res.users', method:'search_read',
+          args:[[['id','>',0]]], kwargs:{fields:['name','login'],limit:1} } })
+    });
+    const d = await res.json();
+    if (d.result?.length) {
+      UID = 1;
+      document.getElementById('conn-dot').className = 'conn-dot ok';
+      document.getElementById('conn-label').textContent = `Conectado via API Key`;
+      document.getElementById('header-sub').textContent = `${DB} · API Key`;
+      showAlert('ok', '✅ Conectado via API Key');
+      loadPanel();
+    } else throw new Error('No se pudo autenticar');
+  } catch(e) {
+    document.getElementById('conn-dot').className = 'conn-dot err';
+    document.getElementById('conn-label').textContent = 'Error de conexión';
+    showAlert('err', `Error: ${e.message}. Verifica la API key y la URL de Odoo.`);
+  }
+}
+
+// ── Panel router ──────────────────────────────────────────────────────
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  currentPanel = id;
+  if (UID) loadPanel();
+}
+function loadPanel() {
+  if (!UID) return;
+  if (currentPanel === 'pyg') loadPyG();
+  else if (currentPanel === 'balance') loadBalance();
+  else if (currentPanel === 'cobros') loadCobros();
+  else if (currentPanel === 'pagos') loadPagos();
+  else if (currentPanel === 'etra') loadEtra();
+  else if (currentPanel === 'banco') loadBanco();
+  else if (currentPanel === 'facturas') loadFacturas();
+}
+
+// ── PyG ──────────────────────────────────────────────────────────────
+async function loadPyG() {
+  loading('pyg-table');
+  const from = document.getElementById('date-from').value;
+  const to = document.getElementById('date-to').value;
+  try {
+    const lines = await rpc('account.move.line', 'search_read',
+      [[['date','>=',from],['date','<=',to],['move_id.state','=','posted'],
+        ['account_id.account_type','in',['income','income_other','expense','expense_depreciation','expense_direct_cost']]]],
+      { fields:['account_id','balance','account_id.account_type'], limit:10000 });
+
+    const groups = { ingresos:0, compras:0, personal:0, otros:0, amort:0, financiero:0 };
+    const detail = { ingresos:[], compras:[], personal:[], otros:[], amort:[], financiero:[] };
+    const acc = {};
+
+    for (const l of lines) {
+      const id = l.account_id[0], name = l.account_id[1];
+      if (!acc[id]) acc[id] = { name, bal:0, type:l['account_id.account_type'] };
+      acc[id].bal += l.balance;
+    }
+
+    for (const [,a] of Object.entries(acc)) {
+      const b = -a.bal;
+      const code = parseInt(a.name.split(' ')[0]);
+      if (code >= 700 && code < 760) { groups.ingresos += b; detail.ingresos.push({name:a.name, b}); }
+      else if (code >= 600 && code < 610) { groups.compras += b; detail.compras.push({name:a.name, b}); }
+      else if (code >= 640 && code < 650) { groups.personal += b; detail.personal.push({name:a.name, b}); }
+      else if (code >= 620 && code < 640) { groups.otros += b; detail.otros.push({name:a.name, b}); }
+      else if (code >= 680 && code < 690) { groups.amort += b; detail.amort.push({name:a.name, b}); }
+      else { groups.financiero += b; detail.financiero.push({name:a.name, b}); }
+    }
+
+    const ebitda = groups.ingresos + groups.compras + groups.personal + groups.otros;
+    const resultado = ebitda + groups.amort + groups.financiero;
+    const margen = groups.ingresos ? (resultado / groups.ingresos * 100).toFixed(1) : 0;
+
+    document.getElementById('pyg-kpis').innerHTML = `
+      <div class="kpi"><div class="kpi-label">Ingresos</div><div class="kpi-value pos">${fmt(groups.ingresos)}</div></div>
+      <div class="kpi"><div class="kpi-label">EBITDA</div><div class="kpi-value ${fmtCls(ebitda)}">${fmt(ebitda)}</div></div>
+      <div class="kpi"><div class="kpi-label">Resultado neto</div><div class="kpi-value ${fmtCls(resultado)}">${fmt(resultado)}</div></div>
+      <div class="kpi"><div class="kpi-label">Margen neto</div><div class="kpi-value ${resultado>=0?'pos':'neg'}">${margen}%</div></div>`;
+
+    const rows = (items, sign=1) => items.sort((a,b)=>Math.abs(b.b)-Math.abs(a.b))
+      .map(a=>`<tr><td style="padding-left:28px;color:var(--muted)">${a.name}</td><td class="amt ${fmtCls(a.b)}">${fmt(a.b)}</td></tr>`).join('');
+
+    document.getElementById('pyg-table').innerHTML = `<table>
+      <thead><tr><th>Concepto</th><th style="text-align:right">Importe</th></tr></thead>
+      <tbody>
+        <tr style="background:#f0faf6"><td><strong>Ingresos</strong></td><td class="amt pos"><strong>${fmt(groups.ingresos)}</strong></td></tr>
+        ${rows(detail.ingresos)}
+        <tr style="background:#fff5f5"><td><strong>Aprovisionamientos</strong></td><td class="amt neg"><strong>${fmt(groups.compras)}</strong></td></tr>
+        ${rows(detail.compras)}
+        <tr style="background:#fff5f5"><td><strong>Gastos de personal</strong></td><td class="amt neg"><strong>${fmt(groups.personal)}</strong></td></tr>
+        ${rows(detail.personal)}
+        <tr style="background:#fff5f5"><td><strong>Otros gastos explotación</strong></td><td class="amt neg"><strong>${fmt(groups.otros)}</strong></td></tr>
+        ${rows(detail.otros)}
+        <tr style="background:var(--bg)"><td><strong>EBITDA</strong></td><td class="amt ${fmtCls(ebitda)}"><strong>${fmt(ebitda)}</strong></td></tr>
+        <tr style="background:#fff5f5"><td><strong>Amortizaciones</strong></td><td class="amt neg"><strong>${fmt(groups.amort)}</strong></td></tr>
+        <tr style="background:#fff5f5"><td><strong>Resultado financiero</strong></td><td class="amt ${fmtCls(groups.financiero)}"><strong>${fmt(groups.financiero)}</strong></td></tr>
+        <tr style="background:var(--bg);font-weight:700;font-size:14px"><td>RESULTADO DEL EJERCICIO</td><td class="amt ${fmtCls(resultado)}">${fmt(resultado)}</td></tr>
+      </tbody></table>`;
+  } catch(e) { showAlert('err', 'Error PyG: ' + e.message); }
+}
+
+// ── Balance ───────────────────────────────────────────────────────────
+async function loadBalance() {
+  loading('bal-table');
+  const to = document.getElementById('date-to').value;
+  try {
+    const lines = await rpc('account.move.line', 'search_read',
+      [[['date','<=',to],['move_id.state','=','posted']]],
+      { fields:['account_id','balance'], limit:20000 });
+    const acc = {};
+    for (const l of lines) {
+      const id = l.account_id[0], name = l.account_id[1];
+      if (!acc[id]) acc[id] = { name, bal:0 };
+      acc[id].bal += l.balance;
+    }
+    let actNC=0, actC=0, pn=0, pasNC=0, pasC=0;
+    for (const a of Object.values(acc)) {
+      const code = parseInt(a.name.split(' ')[0]);
+      const b = a.bal;
+      if (code>=100&&code<200) pn+=b;
+      else if (code>=200&&code<300) actNC+=b;
+      else if (code>=300&&code<500) { if(b>=0) actC+=b; else pasC+=b; }
+      else if (code>=500&&code<600) { if(b>=0) actC+=b; else pasC+=b; }
+      else if (code>=170&&code<180) pasNC+=b;
+    }
+    const totalA = actNC+actC;
+    document.getElementById('bal-kpis').innerHTML = `
+      <div class="kpi"><div class="kpi-label">Total activo</div><div class="kpi-value neu">${fmt(totalA)}</div></div>
+      <div class="kpi"><div class="kpi-label">Patrimonio neto</div><div class="kpi-value ${fmtCls(-pn)}">${fmt(-pn)}</div></div>
+      <div class="kpi"><div class="kpi-label">Pasivo corriente</div><div class="kpi-value neg">${fmt(-pasC)}</div></div>
+      <div class="kpi"><div class="kpi-label">Ratio solvencia</div><div class="kpi-value ${actC/-pasC>1?'pos':'neg'}">${(-pasC>0?(actC/-pasC).toFixed(2):'—')}x</div></div>`;
+    document.getElementById('bal-table').innerHTML = `<table>
+      <thead><tr><th>Masa patrimonial</th><th style="text-align:right">Importe</th></tr></thead>
+      <tbody>
+        <tr style="background:#f0faf6"><td><strong>Activo no corriente</strong></td><td class="amt neu"><strong>${fmt(actNC)}</strong></td></tr>
+        <tr style="background:#f0faf6"><td><strong>Activo corriente</strong></td><td class="amt neu"><strong>${fmt(actC)}</strong></td></tr>
+        <tr style="background:var(--bg);font-weight:700"><td>TOTAL ACTIVO</td><td class="amt neu">${fmt(totalA)}</td></tr>
+        <tr style="background:${-pn<0?'var(--red-l)':'var(--green-l)'}"><td><strong>Patrimonio neto</strong></td><td class="amt ${fmtCls(-pn)}"><strong>${fmt(-pn)}</strong></td></tr>
+        <tr><td><strong>Pasivo no corriente</strong></td><td class="amt neu"><strong>${fmt(-pasNC)}</strong></td></tr>
+        <tr style="background:#fff5f5"><td><strong>Pasivo corriente</strong></td><td class="amt neg"><strong>${fmt(-pasC)}</strong></td></tr>
+        <tr style="background:var(--bg);font-weight:700"><td>TOTAL PASIVO + PN</td><td class="amt neu">${fmt(-pn-pasNC-pasC)}</td></tr>
+      </tbody></table>`;
+  } catch(e) { showAlert('err', 'Error Balance: ' + e.message); }
+}
+
+// ── Cobros ────────────────────────────────────────────────────────────
+async function loadCobros() {
+  loading('cob-table');
+  try {
+    cobrosData = await rpc('account.move.line', 'search_read',
+      [[['account_id.account_type','=','asset_receivable'],['reconciled','=',false],['move_id.state','=','posted']]],
+      { fields:['partner_id','date_maturity','amount_residual','move_id'], limit:500 });
+    renderCobros();
+  } catch(e) { showAlert('err', 'Error Cobros: ' + e.message); }
+}
+function renderCobros() {
+  const q = document.getElementById('cob-search').value.toLowerCase();
+  const partners = {};
+  const today = new Date();
+  for (const l of cobrosData) {
+    const name = l.partner_id ? l.partner_id[1] : 'Sin cliente';
+    if (q && !name.toLowerCase().includes(q)) continue;
+    if (!partners[name]) partners[name] = { total:0, vencido:0 };
+    const mat = l.date_maturity ? new Date(l.date_maturity) : null;
+    partners[name].total += l.amount_residual;
+    if (mat && mat < today) partners[name].vencido += l.amount_residual;
+  }
+  const sorted = Object.entries(partners).sort((a,b)=>b[1].total-a[1].total);
+  const total = sorted.reduce((s,[,v])=>s+v.total,0);
+  const vencido = sorted.reduce((s,[,v])=>s+v.vencido,0);
+  document.getElementById('cob-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total por cobrar</div><div class="kpi-value pos">${fmt(total)}</div></div>
+    <div class="kpi"><div class="kpi-label">Vencido</div><div class="kpi-value ${vencido>0?'neg':'neu'}">${fmt(vencido)}</div></div>
+    <div class="kpi"><div class="kpi-label">Clientes</div><div class="kpi-value neu">${sorted.length}</div></div>`;
+  document.getElementById('cob-table').innerHTML = `<table>
+    <thead><tr><th>Cliente</th><th style="text-align:right">Pendiente</th><th style="text-align:right">Vencido</th><th>Estado</th></tr></thead>
+    <tbody>${sorted.map(([n,v])=>`<tr>
+      <td>${n}</td>
+      <td class="amt pos">${fmt(v.total)}</td>
+      <td class="amt ${v.vencido>0?'neg':'neu'}">${v.vencido>0?fmt(v.vencido):'—'}</td>
+      <td><span class="badge ${v.vencido>0?'b-r':v.total>0?'b-g':'b-grey'}">${v.vencido>0?'Vencido':'Al día'}</span></td>
+    </tr>`).join('')}
+    <tr style="background:var(--bg);font-weight:700"><td>TOTAL</td><td class="amt pos">${fmt(total)}</td><td class="amt neg">${fmt(vencido)}</td><td></td></tr>
+    </tbody></table>`;
+}
+function filtrarCobros() { renderCobros(); }
+
+// ── Pagos ─────────────────────────────────────────────────────────────
+async function loadPagos() {
+  loading('pag-table');
+  try {
+    pagosData = await rpc('account.move.line', 'search_read',
+      [[['account_id.account_type','=','liability_payable'],['reconciled','=',false],['move_id.state','=','posted']]],
+      { fields:['partner_id','date_maturity','amount_residual','move_id'], limit:500 });
+    renderPagos();
+  } catch(e) { showAlert('err', 'Error Pagos: ' + e.message); }
+}
+function renderPagos() {
+  const q = document.getElementById('pag-search').value.toLowerCase();
+  const partners = {};
+  const today = new Date();
+  for (const l of pagosData) {
+    const name = l.partner_id ? l.partner_id[1] : 'Sin proveedor';
+    if (q && !name.toLowerCase().includes(q)) continue;
+    if (!partners[name]) partners[name] = { total:0, vencido:0 };
+    const mat = l.date_maturity ? new Date(l.date_maturity) : null;
+    partners[name].total += Math.abs(l.amount_residual);
+    if (mat && mat < today) partners[name].vencido += Math.abs(l.amount_residual);
+  }
+  const sorted = Object.entries(partners).sort((a,b)=>b[1].total-a[1].total);
+  const total = sorted.reduce((s,[,v])=>s+v.total,0);
+  const vencido = sorted.reduce((s,[,v])=>s+v.vencido,0);
+  document.getElementById('pag-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total por pagar</div><div class="kpi-value neg">${fmt(total)}</div></div>
+    <div class="kpi"><div class="kpi-label">Vencido</div><div class="kpi-value ${vencido>0?'neg':'neu'}">${fmt(vencido)}</div></div>
+    <div class="kpi"><div class="kpi-label">Proveedores</div><div class="kpi-value neu">${sorted.length}</div></div>`;
+  document.getElementById('pag-table').innerHTML = `<table>
+    <thead><tr><th>Proveedor</th><th style="text-align:right">Pendiente</th><th style="text-align:right">Vencido</th><th>Estado</th></tr></thead>
+    <tbody>${sorted.map(([n,v])=>`<tr>
+      <td>${n}</td>
+      <td class="amt neg">${fmt(v.total)}</td>
+      <td class="amt ${v.vencido>0?'neg':'neu'}">${v.vencido>0?fmt(v.vencido):'—'}</td>
+      <td><span class="badge ${v.vencido>0?'b-r':'b-grey'}">${v.vencido>0?'Vencido':'Ok'}</span></td>
+    </tr>`).join('')}
+    <tr style="background:var(--bg);font-weight:700"><td>TOTAL</td><td class="amt neg">${fmt(total)}</td><td class="amt neg">${fmt(vencido)}</td><td></td></tr>
+    </tbody></table>`;
+}
+function filtrarPagos() { renderPagos(); }
+
+// ── ETRA ──────────────────────────────────────────────────────────────
+async function loadEtra() {
+  loading('etra-table'); loading('etra-mov');
+  try {
+    // Buscar partner ETRA
+    const partners = await rpc('res.partner','search_read',
+      [[['name','ilike','Electronic Trafic']]],
+      { fields:['id','name'], limit:5 });
+    if (!partners.length) { document.getElementById('etra-table').innerHTML='<div class="empty">No se encontró Electronic Trafic SA en Odoo</div>'; return; }
+    const pids = partners.map(p=>p.id);
+
+    // Facturas
+    const facturas = await rpc('account.move','search_read',
+      [[['partner_id','in',pids],['move_type','=','out_invoice']]],
+      { fields:['name','invoice_date','amount_untaxed','amount_total','amount_residual','payment_state','invoice_date_due'], limit:100, order:'invoice_date asc' });
+
+    let totalFac=0, totalCob=0, totalPte=0;
+    facturas.forEach(f => { totalFac+=f.amount_total; totalPte+=f.amount_residual; totalCob+=(f.amount_total-f.amount_residual); });
+
+    document.getElementById('etra-kpis').innerHTML = `
+      <div class="kpi"><div class="kpi-label">Total facturado ETRA</div><div class="kpi-value neu">${fmt(totalFac)}</div></div>
+      <div class="kpi"><div class="kpi-label">Cobrado</div><div class="kpi-value pos">${fmt(totalCob)}</div></div>
+      <div class="kpi"><div class="kpi-label">Pendiente cobro</div><div class="kpi-value neg">${fmt(totalPte)}</div></div>
+      <div class="kpi"><div class="kpi-label">Nº facturas</div><div class="kpi-value neu">${facturas.length}</div></div>`;
+
+    const stateLabel = s => s==='paid'?'<span class="badge b-g">Cobrada</span>':s==='partial'?'<span class="badge b-w">Parcial</span>':'<span class="badge b-r">Pendiente</span>';
+
+    document.getElementById('etra-table').innerHTML = `<table>
+      <thead><tr><th>Factura</th><th>Fecha</th><th>Vencimiento</th><th style="text-align:right">Total</th><th style="text-align:right">Pendiente</th><th>Estado</th></tr></thead>
+      <tbody>${facturas.map(f=>`<tr>
+        <td><strong>${f.name||'—'}</strong></td>
+        <td>${f.invoice_date||'—'}</td>
+        <td>${f.invoice_date_due||'—'}</td>
+        <td class="amt">${fmt(f.amount_total)}</td>
+        <td class="amt ${f.amount_residual>0?'neg':'pos'}">${fmt(f.amount_residual)}</td>
+        <td>${stateLabel(f.payment_state)}</td>
+      </tr>`).join('')}
+      <tr style="background:var(--bg);font-weight:700"><td colspan="3">TOTAL</td><td class="amt">${fmt(totalFac)}</td><td class="amt neg">${fmt(totalPte)}</td><td></td></tr>
+      </tbody></table>`;
+
+    // Movimientos (cobros)
+    const movs = await rpc('account.move.line','search_read',
+      [[['partner_id','in',pids],['account_id.account_type','=','asset_receivable'],['move_id.state','=','posted']]],
+      { fields:['date','name','debit','credit','amount_residual','move_id'], limit:200, order:'date desc' });
+
+    document.getElementById('etra-mov').innerHTML = `<table>
+      <thead><tr><th>Fecha</th><th>Descripción</th><th style="text-align:right">Cargo</th><th style="text-align:right">Abono</th><th style="text-align:right">Saldo</th></tr></thead>
+      <tbody>${movs.map(m=>`<tr>
+        <td>${m.date}</td>
+        <td style="font-size:12px;color:var(--muted)">${m.name||m.move_id[1]||'—'}</td>
+        <td class="amt pos">${m.debit?fmt(m.debit):'—'}</td>
+        <td class="amt neg">${m.credit?fmt(m.credit):'—'}</td>
+        <td class="amt ${m.amount_residual>0?'neg':'neu'}">${fmt(m.amount_residual)}</td>
+      </tr>`).join('')}
+      </tbody></table>`;
+  } catch(e) { showAlert('err', 'Error ETRA: ' + e.message); }
+}
+
+// ── Banco ─────────────────────────────────────────────────────────────
+async function loadBanco() {
+  loading('ban-table');
+  try {
+    const journals = await rpc('account.journal','search_read',
+      [[['type','in',['bank','cash']]]],
+      { fields:['name','default_account_id'], limit:20 });
+    const results = [];
+    for (const j of journals) {
+      if (!j.default_account_id) continue;
+      const lines = await rpc('account.move.line','search_read',
+        [[['account_id','=',j.default_account_id[0]],['move_id.state','=','posted']]],
+        { fields:['balance'], limit:10000 });
+      const saldo = lines.reduce((s,l)=>s+l.balance,0);
+      results.push({ journal:j.name, account:j.default_account_id[1], saldo });
+    }
+    const total = results.reduce((s,r)=>s+r.saldo,0);
+    document.getElementById('ban-kpis').innerHTML = `
+      <div class="kpi"><div class="kpi-label">Posición total</div><div class="kpi-value ${total>=0?'pos':'neg'}">${fmt(total)}</div></div>
+      <div class="kpi"><div class="kpi-label">Cuentas</div><div class="kpi-value neu">${results.length}</div></div>`;
+    document.getElementById('ban-table').innerHTML = `<table>
+      <thead><tr><th>Banco / Caja</th><th>Cuenta contable</th><th style="text-align:right">Saldo actual</th></tr></thead>
+      <tbody>${results.map(r=>`<tr>
+        <td><strong>${r.journal}</strong></td>
+        <td style="font-size:12px;color:var(--muted)">${r.account}</td>
+        <td class="amt ${r.saldo>=0?'pos':'neg'}">${fmt(r.saldo)}</td>
+      </tr>`).join('')}
+      <tr style="background:var(--bg);font-weight:700"><td colspan="2">TOTAL TESORERÍA</td><td class="amt ${total>=0?'pos':'neg'}">${fmt(total)}</td></tr>
+      </tbody></table>`;
+  } catch(e) { showAlert('err', 'Error Banco: ' + e.message); }
+}
+
+// ── Facturas ──────────────────────────────────────────────────────────
+async function loadFacturas() {
+  loading('fac-table');
+  const from = document.getElementById('date-from').value;
+  const to = document.getElementById('date-to').value;
+  const state = document.getElementById('fac-state').value;
+  try {
+    const domain = [['move_type','=','out_invoice'],['invoice_date','>=',from],['invoice_date','<=',to]];
+    if (state) domain.push(['state','=',state]);
+    facturasData = await rpc('account.move','search_read', [domain],
+      { fields:['name','partner_id','invoice_date','amount_total','amount_residual','payment_state','ref'], limit:200, order:'invoice_date desc' });
+    renderFacturas();
+  } catch(e) { showAlert('err', 'Error Facturas: ' + e.message); }
+}
+function renderFacturas() {
+  const q = document.getElementById('fac-search').value.toLowerCase();
+  const data = facturasData.filter(f => !q ||
+    (f.name||'').toLowerCase().includes(q) ||
+    (f.partner_id?.[1]||'').toLowerCase().includes(q) ||
+    (f.ref||'').toLowerCase().includes(q));
+  const total = data.reduce((s,f)=>s+f.amount_total,0);
+  const pte = data.reduce((s,f)=>s+f.amount_residual,0);
+  const stL = s => s==='paid'?'<span class="badge b-g">Cobrada</span>':s==='partial'?'<span class="badge b-w">Parcial</span>':s==='not_paid'?'<span class="badge b-r">Pendiente</span>':'<span class="badge b-grey">—</span>';
+  document.getElementById('fac-table').innerHTML = `<table>
+    <thead><tr><th>Nº Factura</th><th>Cliente</th><th>Fecha</th><th>Ref.</th><th style="text-align:right">Total</th><th style="text-align:right">Pendiente</th><th>Estado</th></tr></thead>
+    <tbody>${data.map(f=>`<tr>
+      <td><strong>${f.name||'—'}</strong></td>
+      <td>${f.partner_id?.[1]||'—'}</td>
+      <td>${f.invoice_date||'—'}</td>
+      <td style="font-size:11px;color:var(--muted)">${f.ref||'—'}</td>
+      <td class="amt">${fmt(f.amount_total)}</td>
+      <td class="amt ${f.amount_residual>0?'neg':'pos'}">${fmt(f.amount_residual)}</td>
+      <td>${stL(f.payment_state)}</td>
+    </tr>`).join('')}
+    <tr style="background:var(--bg);font-weight:700"><td colspan="4">TOTAL (${data.length} facturas)</td><td class="amt">${fmt(total)}</td><td class="amt neg">${fmt(pte)}</td><td></td></tr>
+    </tbody></table>`;
+}
+function filtrarFacturas() { renderFacturas(); }
+</script>
+</body>
+</html>
